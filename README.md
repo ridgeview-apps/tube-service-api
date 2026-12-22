@@ -9,7 +9,7 @@ operational day.
 There are four deliberately separate parts:
 
 - **API:** serves saved data to the mobile app.
-- **Snapshot worker:** polls TfL once every 15 minutes and writes a snapshot only
+- **Snapshot worker:** polls TfL once every minute and writes a snapshot only
   when a rail line's status changes. Each snapshot contains its complete
   status list. It covers Tube, Elizabeth line, DLR, London Overground, and
   Trams.
@@ -294,7 +294,7 @@ Snapshot worker service:
 APP_ENV=production
 DATABASE_URL=postgresql+asyncpg://USER:PASSWORD@HOST:PORT/DATABASE
 TFL_API_KEY=generated-tfl-api-key
-POLL_INTERVAL_SECONDS=900
+POLL_INTERVAL_SECONDS=60
 ```
 
 The snapshot worker start command is:
