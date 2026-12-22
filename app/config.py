@@ -15,7 +15,7 @@ class Settings(BaseSettings):
     database_url: str = "sqlite+aiosqlite:///./tube_service.db"
     tfl_api_key: str | None = None
     client_api_keys: list[SecretStr] = Field(default_factory=list)
-    poll_interval_seconds: int = Field(default=900, ge=30)
+    poll_interval_seconds: int = Field(default=60, ge=30)
     notification_delivery_batch_size: int = Field(default=100, ge=1)
     notification_delivery_poll_interval_seconds: int = Field(default=30, ge=1)
     apns_team_id: str | None = None
@@ -25,7 +25,7 @@ class Settings(BaseSettings):
     apns_private_key: SecretStr | None = None
     apns_use_sandbox: bool = True
     apns_test_push_enabled: bool = False
-    history_cache_today_ttl_seconds: int = Field(default=120, ge=0)
+    history_cache_today_ttl_seconds: int = Field(default=15, ge=0)
     history_cache_past_ttl_seconds: int = Field(default=3600, ge=0)
     http_debug_logging: bool = False
     http_debug_body_limit: int = Field(default=4096, ge=0)
