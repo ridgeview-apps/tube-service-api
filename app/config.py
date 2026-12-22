@@ -25,6 +25,9 @@ class Settings(BaseSettings):
     apns_private_key: SecretStr | None = None
     apns_use_sandbox: bool = True
     apns_test_push_enabled: bool = False
+    database_cleanup_enabled: bool = False
+    worker_run_retention_days: int = Field(default=30, ge=1)
+    notification_retention_days: int = Field(default=30, ge=1)
     history_cache_today_ttl_seconds: int = Field(default=15, ge=0)
     history_cache_past_ttl_seconds: int = Field(default=3600, ge=0)
     http_debug_logging: bool = False
