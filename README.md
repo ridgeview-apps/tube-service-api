@@ -295,7 +295,20 @@ APP_ENV=production
 DATABASE_URL=postgresql+asyncpg://USER:PASSWORD@HOST:PORT/DATABASE
 TFL_API_KEY=generated-tfl-api-key
 POLL_INTERVAL_SECONDS=60
+DATABASE_CLEANUP_ENABLED=false
+WORKER_RUN_RETENTION_DAYS=30
+NOTIFICATION_RETENTION_DAYS=30
 ```
+
+When `DATABASE_CLEANUP_ENABLED=true`, the snapshot worker purges old rows once
+a day and records each run as `database_cleanup` in `worker_runs`:
+
+- `worker_runs` older than `WORKER_RUN_RETENTION_DAYS`, keeping each worker's
+  latest run.
+- `notification_deliveries` older than `NOTIFICATION_RETENTION_DAYS`, except
+  pending ones, then `notification_events` of that age with no deliveries left.
+
+Line status snapshots, devices and preferences are never purged.
 
 The snapshot worker start command is:
 

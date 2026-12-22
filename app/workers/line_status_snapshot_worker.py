@@ -7,7 +7,7 @@ from datetime import UTC, datetime
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.clients.tfl import TflClient, TflLine, TflLineStatus
-from app.config import get_settings
+from app.config import Settings, get_settings
 from app.database import session_factory as default_session_factory
 from app.line_status.lines import SUPPORTED_LINE_IDS
 from app.line_status.models import LineStatus, LineStatusSnapshot
@@ -31,6 +31,7 @@ from app.notifications.repository import (
     get_or_create_notification_event,
     record_active_disruption_notifications,
 )
+from app.operations.cleanup import run_database_cleanup_if_due
 from app.operations.repository import (
     record_worker_failure,
     record_worker_success,
@@ -66,11 +67,29 @@ async def run(*, once: bool = False) -> None:
                 logger.exception("TfL status collection failed")
                 if once:
                     raise
+            await run_database_cleanup_safely(settings)
             if once:
                 return
             await asyncio.sleep(settings.poll_interval_seconds)
     finally:
         await tfl_client.close()
+
+
+async def run_database_cleanup_safely(
+    settings: Settings,
+    *,
+    session_factory: async_sessionmaker[AsyncSession] = default_session_factory,
+) -> None:
+    if not settings.database_cleanup_enabled:
+        return
+    try:
+        await run_database_cleanup_if_due(
+            session_factory=session_factory,
+            worker_run_retention_days=settings.worker_run_retention_days,
+            notification_retention_days=settings.notification_retention_days,
+        )
+    except Exception:
+        logger.exception("Database clean-up failed")
 
 
 async def capture_snapshots_once(
