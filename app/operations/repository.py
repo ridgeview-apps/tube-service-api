@@ -1,6 +1,6 @@
 from datetime import UTC, datetime
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.operations.models import WorkerRun
@@ -75,10 +75,6 @@ async def record_worker_failure(
 
 
 async def get_latest_worker_runs(session: AsyncSession) -> dict[str, WorkerRun]:
-    worker_runs = (
-        await session.scalars(select(WorkerRun).order_by(WorkerRun.finished_at.desc()))
-    ).all()
-    latest_runs: dict[str, WorkerRun] = {}
-    for worker_run in worker_runs:
-        latest_runs.setdefault(worker_run.worker_name, worker_run)
-    return latest_runs
+    latest_run_ids = select(func.max(WorkerRun.id)).group_by(WorkerRun.worker_name)
+    worker_runs = await session.scalars(select(WorkerRun).where(WorkerRun.id.in_(latest_run_ids)))
+    return {worker_run.worker_name: worker_run for worker_run in worker_runs}
